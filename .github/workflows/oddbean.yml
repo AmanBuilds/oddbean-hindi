@@ -1,0 +1,60 @@
+name: oddbean-render
+on:
+  workflow_dispatch:
+    inputs:
+      short:
+        description: "shorts/ ke andar folder ka naam (jaise train-sand)"
+        required: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+      SHORT: /tmp/oddbean/short-1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-freefont-ttf libraqm0
+          pip install numpy scipy opencv-python-headless pillow edge-tts
+      - name: Prepare short folder
+        run: |
+          test -f "shorts/${{ inputs.short }}/story.py"
+          mkdir -p /tmp/oddbean && rm -rf $SHORT && cp -r "shorts/${{ inputs.short }}" $SHORT
+          echo '{"quality":"1080","captions":true,"caption_lowercase":false,"ink_px":8}' > /tmp/oddbean/settings.json
+      - name: Hindi voice + word times
+        run: python tts_hi.py $SHORT/script_hi.txt $SHORT
+      - name: Music + sound effects
+        run: python build_sound.py $SHORT
+      - name: Plan check (gates)
+        run: |
+          python oddbean-v2/scripts/render.py check $SHORT --quality 1080 | tee check.txt || true
+          grep -c "gate:" check.txt || true
+      - name: Render (resumable)
+        run: |
+          for i in $(seq 1 30); do
+            timeout 1500 python oddbean-v2/scripts/render.py video $SHORT --quality 1080 --budget 1300 | tail -5 || true
+            test -f $SHORT/final.mp4 && break
+          done
+          test -f $SHORT/final.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: |
+            /tmp/oddbean/short-1/final.mp4
+            /tmp/oddbean/short-1/seo.txt
+            check.txt
+      - name: Telegram
+        run: |
+          GATES=$(grep -c "gate:" check.txt || true)
+          CAP="$(head -c 800 $SHORT/seo.txt)"$'\n\n'"gate warnings: $GATES"
+          curl -s -F chat_id="$TG_CHAT" -F video=@$SHORT/final.mp4 -F supports_streaming=true -F caption="$CAP" "https://api.telegram.org/bot$TG_TOKEN/sendVideo"
+      - name: Telegram on failure
+        if: failure()
+        run: |
+          curl -s -d chat_id="$TG_CHAT" --data-urlencode text="Oddbean render fail hua - $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" "https://api.telegram.org/bot$TG_TOKEN/sendMessage"

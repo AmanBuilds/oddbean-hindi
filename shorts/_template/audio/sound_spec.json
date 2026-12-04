@@ -1,0 +1,2 @@
+{"seed": 5, "music": {"mood": "curious", "sections": [{"at": "$start", "mood": "curious", "energy": 0.5}, {"at": "रेत", "after": 8, "mood": "tense", "energy": 0.4}], "under_voice_db": 7},
+ "sfx": [{"at": "$start", "kind": "whoosh"}, {"at": "रेत", "after": 8, "kind": "thud"}], "tail": 0.25}
