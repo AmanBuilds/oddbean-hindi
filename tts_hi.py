@@ -2,6 +2,7 @@
 """Hindi voice + word timing for the oddbean engine.
 usage: python tts_hi.py script_hi.txt SHORT_DIR [--estimate]
   writes SHORT_DIR/voice/final.wav, SHORT_DIR/words.json, SHORT_DIR/script.md
+  --audio FILE: use your own voice recording (ElevenLabs mp3/wav); word times are found from its pauses
   --estimate : no network, silent wav + estimated word times (for stills / camera planning in chat)
 env: EDGE_VOICE (default hi-IN-MadhurNeural), EDGE_RATE (default +8%), EDGE_PITCH (default +0Hz)
 Script file: one sentence per line (or sentences ending with । ? !)."""
@@ -84,10 +85,79 @@ def real(sents):
     print(f"word boundaries from Edge for {used}/{len(sents)} sentences, rest estimated")
     return words, t + 0.15, np.concatenate(chunks)
 
+# ------------------------------------------------------------------ own voice file (ElevenLabs etc.): find the words by the pauses
+def analyse(x):
+    hop = int(0.01 * SR); n = len(x) // hop
+    env = np.sqrt(np.mean(x[:n * hop].reshape(n, hop) ** 2, axis=1))
+    sp = env > max(np.percentile(env, 98) * 0.03, 1e-4)
+    def runs(mask, val):
+        out, i = [], 0
+        while i < len(mask):
+            if mask[i] == val:
+                j = i
+                while j < len(mask) and mask[j] == val: j += 1
+                out.append((i, j)); i = j
+            else: i += 1
+        return out
+    for a, b in runs(sp, False):                       # close tiny dips inside speech
+        if 0 < a and b < len(sp) and (b - a) < 6: sp[a:b] = True
+    for a, b in runs(sp, True):                        # drop clicks
+        if (b - a) < 4: sp[a:b] = False
+    sr = runs(sp, True)
+    t0, t1 = sr[0][0] * 0.01, sr[-1][1] * 0.01
+    pauses = [(a * 0.01, b * 0.01) for a, b in runs(sp, False) if a > sr[0][0] and b < sr[-1][1] and (b - a) >= 11]
+    return t0, t1, pauses
+
+def split_dp(counts, pauses, t0, t1):
+    k = len(counts)
+    if k == 1: return [(t0, t1)]
+    pa = [p for p in pauses if p[0] > t0 and p[1] < t1]; m = len(pa); tw = sum(counts); r = (t1 - t0) / tw * 0.9
+    if m < k - 1:                                       # not enough pauses: split by word count
+        cut = [t0 + (t1 - t0) * sum(counts[:i]) / tw for i in range(1, k)]
+        edges = [t0] + cut + [t1]; return [(edges[i], edges[i + 1]) for i in range(k)]
+    def cost(s, e, c): return ((e - s) - c * r) ** 2 / (c * r + 0.3) ** 2
+    def bonus(i): return 1.3 * min(pa[i][1] - pa[i][0], 0.7)
+    INF = 1e18; f = [[INF] * m for _ in range(k)]; back = [[-1] * m for _ in range(k)]
+    for i in range(m): f[1][i] = cost(t0, pa[i][0], counts[0]) - bonus(i)
+    for j in range(2, k):
+        for i in range(m):
+            for q in range(i):
+                if f[j - 1][q] >= INF: continue
+                v = f[j - 1][q] + cost(pa[q][1], pa[i][0], counts[j - 1]) - bonus(i)
+                if v < f[j][i]: f[j][i] = v; back[j][i] = q
+    best, bi = INF, -1
+    for i in range(m):
+        if f[k - 1][i] < INF:
+            v = f[k - 1][i] + cost(pa[i][1], t1, counts[-1])
+            if v < best: best, bi = v, i
+    idx = [bi]
+    for j in range(k - 1, 1, -1): idx.append(back[j][idx[-1]])
+    idx = idx[::-1]
+    spans, prev = [], t0
+    for i in idx: spans.append((prev, pa[i][0])); prev = pa[i][1]
+    spans.append((prev, t1)); return spans
+
+def from_audio(sents, path):
+    x = decode(str(path)); t0, t1, pauses = analyse(x)
+    counts = [len(s.split()) for s in sents]; sspans = split_dp(counts, pauses, t0, t1); words = []
+    for s, (a, b) in zip(sents, sspans):
+        ws = s.split(); clauses, cur = [], []
+        for w in ws:
+            cur.append(w)
+            if w.endswith((",", "،")): clauses.append(cur); cur = []
+        if cur: clauses.append(cur)
+        cspans = split_dp([len(c) for c in clauses], pauses, a, b)
+        for c, (ca, cb) in zip(clauses, cspans):
+            for w, (u, v) in zip(c, spread(c, cb - ca)): words.append({"text": clean(w), "start": round(ca + u, 3), "end": round(ca + v, 3)})
+    print(f"voice file: speech {t0:.1f}-{t1:.1f}s, {len(pauses)} pauses found, {len(sents)} sentences")
+    return words, len(x) / SR, x
+
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith("--")]; est = "--estimate" in sys.argv
+    audio_path = sys.argv[sys.argv.index("--audio") + 1] if "--audio" in sys.argv else None
+    if audio_path: a = [x for x in a if x != audio_path]
     sents = sentences(a[0]); out = Path(a[1]); (out / "voice").mkdir(parents=True, exist_ok=True)
-    words, total, audio = estimate(sents) if est else real(sents)
+    words, total, audio = from_audio(sents, audio_path) if audio_path else (estimate(sents) if est else real(sents))
     for k in range(len(words) - 1): words[k]["end"] = round(min(words[k]["end"], words[k + 1]["start"] - 0.01), 3)
     if audio is None: audio = np.zeros(int(total * SR), dtype=np.float32)
     tmp = out / "voice" / "raw.wav"
