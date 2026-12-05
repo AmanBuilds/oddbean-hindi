@@ -56,11 +56,15 @@ jobs:
             /tmp/oddbean/short-1/final.mp4
             /tmp/oddbean/short-1/seo.txt
             check.txt
-      - name: Telegram
+      - name: Telegram (video, then title/description/tags, then research)
         run: |
-          GATES=$(grep -c "gate:" check.txt || true)
-          CAP="$(head -c 800 $SHORT/seo.txt)"$'\n\n'"gate warnings: $GATES"
+          CAP="$(grep -m1 '^1)' $SHORT/seo.txt | cut -c4-200)"
           curl -s -F chat_id="$TG_CHAT" -F video=@$SHORT/final.mp4 -F supports_streaming=true -F caption="$CAP" "https://api.telegram.org/bot$TG_TOKEN/sendVideo"
+          for f in seo.txt research.txt; do
+            test -f $SHORT/$f && curl -s -d chat_id="$TG_CHAT" --data-urlencode "text@$SHORT/$f" "https://api.telegram.org/bot$TG_TOKEN/sendMessage"
+          done
+          GATES=$(grep -c "gate:" check.txt || true)
+          curl -s -d chat_id="$TG_CHAT" --data-urlencode "text=gate warnings: $GATES" "https://api.telegram.org/bot$TG_TOKEN/sendMessage"
       - name: Telegram on failure
         if: failure()
         run: |
