@@ -4,7 +4,8 @@ Same as sound.json of the skill, but every time may be a word anchor: {"at": "wo
 Add "nth": 2 to pick the 2nd occurrence of the word. Plain numbers still work ("t": 3.2). Writes audio/sound.json and runs make_sound.py -> audio/mix.wav."""
 import json, subprocess, sys
 from pathlib import Path
-HERE = Path(__file__).resolve().parent / "oddbean-v2" / "scripts"
+_B = Path(__file__).resolve().parent
+HERE = next(p for p in (_B / "oddbean-v2" / "scripts", _B.parent / "scripts") if (p / "make_sound.py").exists())   # repo layout, or skill layout (actions/ next to scripts/)
 sys.path.insert(0, str(HERE))
 from rc.story import Clock, _norm
 short = Path(sys.argv[1]); words = json.loads((short / "words.json").read_text(encoding="utf-8")); clock = Clock(words)
