@@ -28,7 +28,14 @@ jobs:
           mkdir -p /tmp/oddbean && rm -rf $SHORT && cp -r "shorts/${{ inputs.short }}" $SHORT
           echo '{"quality":"1080","captions":true,"caption_lowercase":false,"ink_px":8}' > /tmp/oddbean/settings.json
       - name: Hindi voice + word times
-        run: python tts_hi.py $SHORT/script_hi.txt $SHORT
+        run: |
+          f=$(ls $SHORT/voice.mp3 $SHORT/voice.wav $SHORT/voice.m4a 2>/dev/null | head -1)
+          if [ -n "$f" ]; then
+            echo "using your voice file: $f"
+            python tts_hi.py $SHORT/script_hi.txt $SHORT --audio "$f"
+          else
+            python tts_hi.py $SHORT/script_hi.txt $SHORT
+          fi
       - name: Music + sound effects
         run: python build_sound.py $SHORT
       - name: Plan check (gates)
