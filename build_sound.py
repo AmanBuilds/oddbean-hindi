@@ -8,7 +8,10 @@ HERE = Path(__file__).resolve().parent / "oddbean-v2" / "scripts"
 sys.path.insert(0, str(HERE))
 from rc.story import Clock, _norm
 short = Path(sys.argv[1]); words = json.loads((short / "words.json").read_text(encoding="utf-8")); clock = Clock(words)
-spec = json.loads((short / "audio" / "sound_spec.json").read_text(encoding="utf-8"))
+(short / "audio").mkdir(exist_ok=True)
+sp = short / "audio" / "sound_spec.json"
+if not sp.exists(): sp = short / "sound_spec.json"          # also accepted directly inside the short folder
+spec = json.loads(sp.read_text(encoding="utf-8"))
 def nth_word(word, n):
     hits = [w["start"] for w in words if _norm(w["text"]) == _norm(word)]
     if len(hits) < n: sys.exit(f"build_sound: word '{word}' occurs {len(hits)} times, wanted occurrence {n}")
