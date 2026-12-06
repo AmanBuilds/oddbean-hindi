@@ -1,0 +1,309 @@
+{
+ "seed": 57,
+ "music": {
+  "mood": "curious",
+  "under_voice_db": 7,
+  "sections": [
+   {
+    "at": "$start",
+    "mood": "curious",
+    "energy": 0.5
+   },
+   {
+    "at": "पूरा",
+    "nth": 1,
+    "mood": "wonder",
+    "energy": 0.6
+   },
+   {
+    "at": "मेजर",
+    "nth": 2,
+    "mood": "playful",
+    "energy": 0.55
+   },
+   {
+    "at": "ब्रिटेन",
+    "nth": 2,
+    "mood": "tense",
+    "energy": 0.5
+   },
+   {
+    "at": "बेट्स",
+    "nth": 2,
+    "mood": "tense",
+    "energy": 0.62
+   },
+   {
+    "at": "सबने",
+    "nth": 1,
+    "mood": "tense",
+    "energy": 0.45
+   },
+   {
+    "at": "रुको",
+    "nth": 1,
+    "mood": "calm",
+    "energy": 0.25
+   },
+   {
+    "at": "असल",
+    "nth": 1,
+    "mood": "curious",
+    "energy": 0.5
+   },
+   {
+    "at": "सन",
+    "nth": 2,
+    "mood": "playful",
+    "energy": 0.6
+   },
+   {
+    "at": "राजकुमार",
+    "nth": 3,
+    "mood": "wonder",
+    "energy": 0.65
+   },
+   {
+    "at": "आज",
+    "nth": 1,
+    "mood": "calm",
+    "energy": 0.35
+   }
+  ]
+ },
+ "sfx": [
+  {
+   "at": "सन",
+   "nth": 1,
+   "off": 0.0,
+   "kind": "riser",
+   "dur": 2.2
+  },
+  {
+   "at": "झंडा",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "thud"
+  },
+  {
+   "at": "झंडा",
+   "nth": 1,
+   "off": 0.05,
+   "kind": "sparkle"
+  },
+  {
+   "at": "पूरा",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "क्यों",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "chime",
+   "note": 72
+  },
+  {
+   "at": "युद्ध",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "रेडियो",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "click"
+  },
+  {
+   "at": "उसने",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "छीना",
+   "nth": 1,
+   "off": -0.2,
+   "kind": "whoosh"
+  },
+  {
+   "at": "परिवार",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "pop",
+   "pitch": 1.2
+  },
+  {
+   "at": "बसा",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "pop",
+   "pitch": 1.35
+  },
+  {
+   "at": "गुस्सा",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "drum",
+   "drum": "kick"
+  },
+  {
+   "at": "अगले",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "बोया",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "clang"
+  },
+  {
+   "at": "गोलियाँ",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "impact"
+  },
+  {
+   "at": "चला",
+   "nth": 1,
+   "off": 0.2,
+   "kind": "impact"
+  },
+  {
+   "at": "अदालत",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "मुक़दमा",
+   "nth": 1,
+   "off": 0.05,
+   "kind": "thud"
+  },
+  {
+   "at": "रुको",
+   "nth": 1,
+   "off": -0.1,
+   "kind": "swish"
+  },
+  {
+   "at": "क्या",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "ding",
+   "note": 76
+  },
+  {
+   "at": "खारिज",
+   "nth": 1,
+   "off": -0.1,
+   "kind": "thud"
+  },
+  {
+   "at": "खारिज",
+   "nth": 1,
+   "off": 0.1,
+   "kind": "sparkle"
+  },
+  {
+   "at": "असल",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "तीन",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "ding",
+   "note": 79
+  },
+  {
+   "at": "जैसे",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "ख़त्म",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "click"
+  },
+  {
+   "at": "ख़त्म",
+   "nth": 2,
+   "off": -0.05,
+   "kind": "click"
+  },
+  {
+   "at": "बाहर",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "अदालत",
+   "nth": 2,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "सत्तासी",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "बारह",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "ding",
+   "note": 84
+  },
+  {
+   "at": "पानी",
+   "nth": 1,
+   "off": 0.0,
+   "kind": "splash"
+  },
+  {
+   "at": "राजकुमार",
+   "nth": 3,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "बारह",
+   "nth": 2,
+   "off": -0.05,
+   "kind": "ding",
+   "note": 88
+  },
+  {
+   "at": "आज",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "राजकुमार",
+   "nth": 4,
+   "off": -0.05,
+   "kind": "chime",
+   "note": 79
+  },
+  {
+   "at": "$end",
+   "off": -0.9,
+   "kind": "wind",
+   "dur": 1.8
+  }
+ ],
+ "tail": 0.4
+}
