@@ -369,4 +369,148 @@ def foam_decal(W, x, z, w, d, y=0.016, seed=5, soft=0.9, ring=True):
     a = np.clip(im * 1.4, 0, 1)
     rgba = np.dstack([np.full((N, N), 245), np.full((N, N), 250), np.full((N, N), 252), (a * 235)]).astype(np.uint8)
     q = Quad((x - w / 2, y, z - d / 2), (w, 0, 0), (0, 0, d), Tex(Image.fromarray(rgba, "RGBA")), layer=3, normal=(0, 1, 0),
-      
+             subdiv=(6, 6), haze=True)
+    q.glow = 0.0
+    W.floor_decals.append(q)
+    return q
+
+
+def wake_decal(W, x, z, length=26.0, width=7.0, y=0.016, seed=6):
+    """V-shaped boat wake behind a hull (hull at the +x end, wake trails toward -x)"""
+    N = 512
+    rng = np.random.default_rng(seed)
+    im = np.zeros((N, N), np.float32)
+    cz = N // 2
+    for sgn in (-1, 1):
+        cv2.line(im, (N - 20, cz), (30, cz + sgn * int(N * 0.38)), 1.0, 10)
+    cv2.line(im, (N - 20, cz), (40, cz), 0.8, 18)
+    for _ in range(220):
+        px = rng.random() * N
+        spread = (N - px) / N * N * 0.38
+        pz = cz + rng.uniform(-spread, spread)
+        cv2.circle(im, (int(px), int(pz)), int(rng.integers(2, 7)), 0.8, -1)
+    im = cv2.GaussianBlur(im, (0, 0), 4.0)
+    a = np.clip(im * 1.3, 0, 1)
+    rgba = np.dstack([np.full((N, N), 245), np.full((N, N), 250), np.full((N, N), 252), (a * 220)]).astype(np.uint8)
+    q = Quad((x - length, y, z - width / 2), (length, 0, 0), (0, 0, width), Tex(Image.fromarray(rgba, "RGBA")), layer=3,
+             normal=(0, 1, 0), subdiv=(8, 4))
+    q.glow = 0.0
+    W.floor_decals.append(q)
+    return q
+
+
+# ------------------------------------------------------------------ ground-level sets so the cast can stand in them
+def fort_deck_set(W, x, z, flag_up=True):
+    """the fort's deck at ground level: steel plates, railings with posts, cabin and mast at the left end, clutter. Open sea behind. 20 x 10 m, front +z."""
+    def plates(p, w, h):
+        p.rect(0, 0, w, h, "#6e7782", 1.0)
+        for i in range(1, 6):
+            p.line([(w * i / 6, 0), (w * i / 6, h)], 2, "#4d5560")
+        for j in range(1, 6):
+            p.line([(0, h * j / 6), (w, h * j / 6)], 2, "#4d5560")
+        for i in range(6):
+            for j in range(6):
+                for dx_, dy_ in ((0.06, 0.06), (0.94, 0.06), (0.06, 0.94), (0.94, 0.94)):
+                    p.circle(w * (i + dx_) / 6, h * (j + dy_) / 6, 3, "#8a929c", 0.0)
+        for k in range(5):
+            p.rect(w * (0.1 + k * 0.2), h * 0.5, w * 0.06, h * 0.012, "#8a4a30", 0.0)
+    kit.path(W, (x, z - 9.0), (x, z + 9.0), width=20.0, kind="slabs", color="#68717c")
+    kit.path(W, (x, z - 8.0), (x, z + 8.0), width=19.0, kind="slabs", color="#707a86", seed=9)
+    def cabin_front(p, w, h):
+        p.rect(0, 0, w, h, "#cfc8b4", 1.0)
+        p.rect(0, 0, w, h * 0.14, "#8a3a2a", 1.0)
+        p.text(w / 2, h * 0.50, "SEALAND", 15, fill="#1f2a44", ink=0.0)
+        p.rect(w * 0.08, h * 0.64, w * 0.16, h * 0.26, "#2b3138", 0.7, r=2)
+        p.rect(w * 0.42, h * 0.58, w * 0.18, h * 0.42, "#4a3a2a", 1.0, r=3)
+        p.rect(w * 0.76, h * 0.64, w * 0.16, h * 0.26, "#2b3138", 0.7, r=2)
+        p.rect(0, h * 0.9, w, h * 0.1, "#8a4a30", 0.3)
+    CX = -6.8
+    parts = [
+        # perimeter railing: posts + two bars, open at the front so the camera can see the cast
+        dict(b=(0, 0.0, -5.0, 20.0, 0.06, 0.06), color="#c9ced6", kind="metal", collide=False),
+        dict(b=(0, 0.55, -5.0, 20.0, 0.06, 0.06), color="#c9ced6", kind="metal", collide=False),
+        dict(b=(0, 1.05, -5.0, 20.0, 0.06, 0.06), color="#c9ced6", kind="metal", collide=False),
+        dict(b=(-10.0, 0.55, 0.0, 0.06, 0.06, 10.0), color="#c9ced6", kind="metal", collide=False),
+        dict(b=(10.0, 0.55, 0.0, 0.06, 0.06, 10.0), color="#c9ced6", kind="metal", collide=False),
+        dict(b=(-10.0, 1.05, 0.0, 0.06, 0.06, 10.0), color="#c9ced6", kind="metal", collide=False),
+        dict(b=(10.0, 1.05, 0.0, 0.06, 0.06, 10.0), color="#c9ced6", kind="metal", collide=False),
+        # cabin at the left end
+        dict(b=(CX, 0.0, -3.0, 5.4, 3.0, 3.0), color="#cfc8b4", kind="plaster", front=cabin_front),
+        dict(b=(CX, 3.0, -3.0, 5.8, 0.3, 3.4), color="#8a3a2a", kind="metal"),
+        dict(b=(CX + 4.2, 0.0, -3.6, 2.4, 2.2, 2.4), color="#b8a574", kind="plaster"),
+        dict(b=(CX + 4.2, 2.2, -3.6, 2.7, 0.28, 2.7), color="#5a4a38", kind="metal"),
+        # radio mast with a red light, on the cabin roof
+        dict(b=(CX - 1.8, 3.3, -3.0, 0.24, 7.0, 0.24), color="#8d939c", kind="metal"),
+        dict(b=(CX - 1.8, 10.3, -3.0, 0.4, 0.4, 0.4), color="#ff4a3a", kind="flat", glow=0.9),
+        dict(b=(CX - 1.8, 8.4, -3.0, 2.2, 0.07, 0.07), color="#8d939c", kind="metal", collide=False),
+        dict(b=(CX - 1.8, 6.6, -3.0, 1.5, 0.07, 0.07), color="#8d939c", kind="metal", collide=False),
+        # old gun mount, front-left, and clutter: crates, barrels, bollards, rope coil
+        dict(b=(-8.6, 0.0, 3.6, 1.6, 0.8, 1.6), color="#5a6270", kind="metal"),
+        dict(b=(-7.9, 0.8, 3.6, 2.2, 0.2, 0.2), color="#2a2f38", kind="metal", ry=-18),
+        dict(b=(5.8, 0.0, -3.4, 1.2, 0.9, 1.2), color="#8a6a42", kind="wood"),
+        dict(b=(6.6, 0.0, -2.6, 0.9, 0.7, 0.9), color="#9a7a4a", kind="wood", ry=20),
+        dict(b=(6.2, 0.9, -3.4, 0.8, 0.6, 0.8), color="#7a5a34", kind="wood", ry=-12),
+        dict(b=(8.2, 0.0, -3.8, 0.7, 1.0, 0.7), color="#3a5a8a", kind="metal"),
+        dict(b=(8.9, 0.0, -3.2, 0.7, 1.0, 0.7), color="#8a3a2a", kind="metal"),
+        dict(b=(9.2, 0.0, 3.8, 0.4, 0.5, 0.4), color="#3a3f48", kind="metal"),
+        dict(b=(-3.6, 0.0, 4.2, 0.4, 0.5, 0.4), color="#3a3f48", kind="metal"),
+        dict(b=(4.2, 0.0, 4.4, 1.0, 0.25, 1.0), color="#a78c5a", kind="wood", ry=15),
+    ]
+    sc.assemble(W, parts, x, z, 0.0, 1.0)
+    for px in range(-10, 11, 2):
+        kit.box(W, x + px, 0.0, z - 5.0, 0.07, 1.05, 0.07, color="#c9ced6", kind="metal", collide=False)
+    for pz in range(-4, 5, 2):
+        kit.box(W, x - 10.0, 0.0, z + pz, 0.07, 1.05, 0.07, color="#c9ced6", kind="metal", collide=False)
+        kit.box(W, x + 10.0, 0.0, z + pz, 0.07, 1.05, 0.07, color="#c9ced6", kind="metal", collide=False)
+    # a life ring on the cabin wall
+    def ring(p, w, h):
+        p.circle(w / 2, h / 2, w * 0.46, "#f4f1ea", 1.0)
+        for k in range(4):
+            a_ = k * 1.5708
+            p.circle(w / 2 + math.cos(a_) * w * 0.3, h / 2 + math.sin(a_) * h * 0.3, w * 0.13, "#d8262c", 0.0)
+        p.circle(w / 2, h / 2, w * 0.2, "#6e7782", 1.0)
+    kit.card(W, (x + CX + 2.0, 1.2, z - 1.4), (0.8, 0.8), ring, name="life_ring", shadow=False)
+    return (x, 0.0, z)
+
+
+def boat_deck_set(W, x, z):
+    """a low boat deck at ground level: planks, hull sides, cabin at the back, crane, red buoy on deck. 12 x 5 m, front +z."""
+    kit.path(W, (x, z - 7.0), (x, z + 7.0), width=13.0, kind="planks", color="#9a6e44")
+    parts = [
+        dict(b=(0, 0.0, 2.5, 12.0, 0.9, 0.3), color="#27384f", kind="metal"),
+        dict(b=(0, 0.0, -2.5, 12.0, 0.9, 0.3), color="#27384f", kind="metal"),
+        dict(b=(-6.0, 0.0, 0.0, 0.3, 0.9, 5.3), color="#27384f", kind="metal"),
+        dict(b=(2.5, 0.0, -1.2, 3.8, 2.4, 2.4), color="#f4f1ea", kind="plaster"),
+        dict(b=(2.5, 2.4, -1.2, 4.0, 0.25, 2.6), color="#c9362b", kind="metal"),
+        dict(b=(3.0, 2.65, -1.2, 0.8, 1.3, 0.8), color="#2a2f38", kind="metal"),
+        dict(b=(-4.6, 0.0, -1.2, 0.3, 3.8, 0.3), color="#e0a22b", kind="metal"),
+        dict(b=(-3.4, 3.6, -1.2, 2.8, 0.22, 0.22), color="#e0a22b", kind="metal"),
+    ]
+    sc.assemble(W, parts, x, z, 0.0, 1.0)
+    return (x, 0.0, z)
+
+
+OBJECTS = {
+    "sea_fort": lambda W, x, z: sea_fort(W, x, z),
+    "patrol_boat": lambda W, x, z: patrol_boat(W, x, z),
+    "buoy": lambda W, x, z: buoy(W, x, z),
+    "limit_line": lambda W, x, z: limit_line(W, x, z),
+    "map_board": lambda W, x, z: map_board(W, x, z),
+    "courtroom": lambda W, x, z: courtroom(W, x, z),
+    "garden_wall_house": lambda W, x, z: garden_wall_house(W, x, z),
+    "radio_set": lambda W, x, z: radio_set(W, x, z),
+    "flag_pole": lambda W, x, z: sealand_flag_pole(W, x, z),
+}
+
+# gallery framing per object: look point (relative), distance (m), yaw, camera height, fov
+CAM = {
+    "sea_fort": {"look": (0, 7.5, 0), "dist": 80, "yaw": -12, "height": 11.0},
+    "patrol_boat": {"look": (0, 2.0, 0), "dist": 30, "yaw": -20, "height": 3.5},
+    "buoy": {"look": (0, 1.8, 0), "dist": 7, "yaw": -20, "height": 1.8},
+    "limit_line": {"look": (0, 2.0, 0), "dist": 22, "yaw": -35, "height": 2.4},
+    "map_board": {"look": (0, 1.6, 0), "dist": 7, "yaw": -8, "height": 1.7},
+    "courtroom": {"look": (0, 1.6, -2), "dist": 27, "yaw": -12, "height": 2.6},
+    "garden_wall_house": {"look": (0, 1.4, 0), "dist": 17, "yaw": -28, "height": 3.0},
+    "radio_set": {"look": (0, 1.1, 0), "dist": 4.5, "yaw": -18, "height": 1.2},
+    "flag_pole": {"look": (1.5, 3.0, 0), "dist": 14, "yaw": -15, "height": 2.4},
+}
