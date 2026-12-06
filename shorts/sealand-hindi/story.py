@@ -53,10 +53,21 @@ def build(S):
     L = obj.lights_pack(S, pal_sea, pal_deck)
     L_ct = S.light("court", "interior", pal_ct, grade=dict(warm=0.12, cool=0.05, contrast=0.22), bloom=1.0)
     L_gr = S.light("garden", "day", pal_gr, grade=dict(warm=0.08, cool=0.06, contrast=0.2), bloom=0.9)
-    obj.world_base(W, grass="#4b8fbf", hills="#b4cddb", size=520, centre=(20, 0))
+    L_sea = S.light("sea_day", "day", pal_sea, sky=("#3b7fd4", "#cfe3f2"), haze="#b9d2e6", haze_k=0.0028, exposure=0.97,
+                    sun=dict(dir=(-0.32, 0.5, 0.48), color="#fff4df", k=0.42), amb=dict(color="#dce8f4", k=0.8),
+                    grade=dict(warm=0.05, cool=0.09, contrast=0.2), bloom=0.75)
+    L_dusk = S.light("sea_dusk", "golden", pal_sea, sky=("#5f78b8", "#f2c79a"), haze="#e6c3a4", haze_k=0.007,
+                     grade=dict(warm=0.14, cool=0.08, contrast=0.2), bloom=1.0)
+    kit.ground(W, kind="grass", color="#7fb068", size=900, centre=(120, 0))
+    kit.hills(W, color="#8aa5bd", dist=230, n=4, height=4.0, seed=9)
+    kit.clouds(W, n=12, seed=12, height=(24, 48), dist=(95, 190))
+    kit.clouds(W, n=7, seed=21, height=(16, 30), dist=(48, 80))
 
     # ---------------------------------------------------------------- PLACE 1: open sea, the fort, the boat, the buoy, the 3 mile markers
-    kit.water(W, x=0, z=-10, w=180, d=150, color="#4a9ad0")
+    M.ocean(W)
+    M.foam_decal(W, 0.0, -30.0, 42.0, 17.0)
+    M.wake_decal(W, 25.0, -6.0, 30.0, 8.0)
+    M.foam_decal(W, 21.0, -12.0, 4.5, 4.5, seed=8)
     M.sea_fort(W, 0.0, -30.0)
     M.limit_line(W, -7.0, -2.0, n=7, gap=4.0, label="3 MILES")
     M.patrol_boat(W, 30.0, -6.0, ry=0.0)
@@ -81,7 +92,7 @@ def build(S):
         "id": "court", "x": 170, "z": -30, "w": 14, "d": 9, "h": 4.6,
         "floor": {"kind": "planks", "color": "#8a5a38"}, "wall": {"kind": "plaster", "color": "#c9a46a"}, "ceiling": True, "open": ["s"],
         "openings": [{"side": "w", "kind": "window", "at": 3.5, "w": 1.2, "h": 1.8, "sill": 1.2}, {"side": "e", "kind": "window", "at": 3.5, "w": 1.2, "h": 1.8, "sill": 1.2}]}])
-    kit.path(W, (170, -26.2), (170, -10.0), width=18.0, kind="planks", color="#8a5a38")
+    kit.path(W, (170, -34.6), (170, -10.0), width=15.0, kind="planks", color="#8a5a38")
     M.courtroom(W, 170.0, -28.6)
     lights.practical(W, kind="pendant", x=170, y=3.8, z=-29.0, color="#ffd27a", light=True)
 
@@ -182,27 +193,27 @@ def build(S):
     # ---------------------------------------------------------------- camera
     be = lambda t: (lambda e: [e[0], e[1] - 0.4, e[2]])(bates.eyes(t))
     cam = [
-        {"t": 0.0, **aim((0, 8.5, -30), 62.0, yaw=-14, height=16.0, fov=46), "light": L["gold"]},
+        {"t": 0.0, **aim((0, 8.5, -30), 62.0, yaw=-14, height=16.0, fov=46), "light": L_sea},
         go(a_sad + 0.6, aim((0, 9.0, -30), 40.0, yaw=-6, height=7.0, fov=46), 50),
-        dissolve(a_major - 0.1, aim((DX + 0.8, 1.3, DZ + 2.0), 10.6, yaw=-12, height=0.6, fov=46), tframes=7, light=L["gold"]),
+        dissolve(a_major - 0.1, aim((DX + 0.8, 1.3, DZ + 2.0), 10.6, yaw=-12, height=0.6, fov=46), tframes=7, light=L_sea),
         go(a_jhanda - 0.2, aim((DX + 2.2, 1.2, DZ + 2.0), 8.0, yaw=-18, fov=44), 40),
         go(a_raj - 0.1, aim(be(a_raj + 0.2), 3.6, yaw=6, fov=40), 26, lens={"focus": "bates", "px": 7}),
-        dissolve(a_pura - 0.1, aim((0, 7.5, -30), 48.0, yaw=-24, height=5.0, fov=46), tframes=8, light=L["gold"]),
+        dissolve(a_pura - 0.1, aim((0, 7.5, -30), 48.0, yaw=-24, height=5.0, fov=46), tframes=8, light=L_sea),
         go(a_desh - 0.2, aim((-6.3, 3.5, -30), 15.0, yaw=-20, height=1.0, fov=44), 60),
         go(a_lohe, aim((6.3, 4.0, -30), 13.0, yaw=18, height=1.4, fov=44), 40),
         go(a_kyon, aim((0, 10.5, -30), 30.0, yaw=0, height=5.0, fov=46), 40),
-        dissolve(a_yudh - 0.2, aim((DX - 0.6, 1.5, DZ - 2.4), 8.0, yaw=-14, height=0.3, fov=46), tframes=7, light=L["gold"]),
+        dissolve(a_yudh - 0.2, aim((DX - 0.6, 1.5, DZ - 2.4), 8.0, yaw=-14, height=0.3, fov=46), tframes=7, light=L_sea),
         go(a_khali, aim((DX - 1.8, 1.2, DZ + 0.4), 8.0, yaw=10, height=0.2, fov=46), 50),
         go(a_roy - 0.2, aim(be(a_roy + 0.3), 6.6, yaw=-10, fov=44), 36, lens={"focus": "bates", "px": 7}),
         go(a_radio - 0.1, aim((DX - 2.1, 1.2, DZ - 0.3), 3.6, yaw=-12, fov=40), 30),
-        dissolve(a_usne - 0.3, aim((DX - 2.0, 1.3, DZ + 1.8), 10.6, yaw=14, height=0.4, fov=46), tframes=7, light=L["gold"]),
+        dissolve(a_usne - 0.3, aim((DX - 2.0, 1.3, DZ + 1.8), 10.6, yaw=14, height=0.4, fov=46), tframes=7, light=L_sea),
         go(a_chhina - 0.1, aim((DX - 3.8, 1.2, DZ + 1.8), 10.4, yaw=-10, fov=46), 40),
         go(a_parivar - 0.3, aim((DX + 1.4, 1.3, DZ + 2.4), 10.6, yaw=-8, height=0.5, fov=46), 46),
         go(a_basa, aim((DX + 1.2, 1.3, DZ + 2.4), 9.6, yaw=16, fov=44), 36),
         go(a_brit2, aim(be(a_hansa), 4.6, yaw=-8, fov=42), 40, roll=0.02, lens={"focus": "bates", "px": 7}),
-        dissolve(a_agle - 0.2, aim((20.0, 2.0, -9.0), 20.0, yaw=-26, height=3.0, fov=48), tframes=7, light=L["gold"]),
+        dissolve(a_agle - 0.2, aim((20.0, 2.0, -9.0), 20.0, yaw=-26, height=3.0, fov=48), tframes=7, light=L_sea),
         go(a_sarkari, aim((26.0, 2.4, -9.0), 12.0, yaw=20, height=2.0, fov=46), 70),
-        dissolve(a_boya - 0.1, aim((BX - 1.6, 1.4, BZ + 1.2), 8.2, yaw=-14, height=0.4, fov=46), tframes=7, light=L["gold"]),
+        dissolve(a_boya - 0.1, aim((BX - 1.6, 1.4, BZ + 1.2), 8.2, yaw=-14, height=0.4, fov=46), tframes=7, light=L_sea),
         go(a_pahunche, aim((BX - 1.2, 1.3, BZ + 1.2), 8.4, yaw=10, height=0.2, fov=46), 40),
         cut(a_bete - 0.05, aim((DX + 2.0, 1.3, DZ + 2.6), 9.0, yaw=10, height=0.2, fov=44), move="locked"),
         go(a_chetavani, aim((DX + 3.0, 1.9, DZ + 2.7), 4.6, yaw=-14, height=0.2, fov=40), 26),
@@ -220,17 +231,17 @@ def build(S):
         dissolve(a_jaise - 0.2, aim((-60.0, 1.5, 2.0), 13.0, yaw=-24, height=1.2, fov=46), tframes=7, light=L_gr),
         go(a_char, aim((-60.0, 1.2, 3.2), 8.0, yaw=18, height=0.4, fov=44), 50),
         go(a_khatm2 - 0.3, aim((-60.0, 1.2, 4.0), 6.0, yaw=-10, fov=42), 28),
-        {"t": a_kila2 - 0.6, "pos": [-14.0, 2.4, 12.0], "look": [0.0, 8.0, -30.0], "fov": 44, "move": "push", "light": L["gold"]},
+        {"t": a_kila2 - 0.6, "pos": [-14.0, 2.4, 12.0], "look": [0.0, 8.0, -30.0], "fov": 44, "move": "push", "light": L_sea},
         go(a_bahar - 0.2, {"pos": [-12.0, 2.8, 8.0], "look": [-2.0, 6.0, -22.0], "fov": 44}, 54),
         dissolve(a_adalat2 - 0.2, aim((170.0, 0.9, -31.0), 8.0, yaw=-6, height=0.4, fov=44), tframes=7, light=L_ct),
         go(a_adhikar, aim((170.0, 1.1, -31.75), 5.6, yaw=0, fov=40), 40),
         dissolve(a_1987 - 0.1, aim((-130.0, 1.3, 0.4), 5.6, yaw=8, height=0.3, fov=42), tframes=7, light=L_gr),
         go(a_barah, aim((-130.0, 1.3, 0.4), 4.4, yaw=-6, fov=38), 26),
         go(a_andar, aim((-130.0, 1.4, 0.4), 6.2, yaw=10, fov=42), 40),
-        dissolve(a_raj2 - 0.2, aim((DX + 1.0, 1.3, DZ + 2.6), 11.0, yaw=-12, height=0.5, fov=46), tframes=7, light=L["gold"]),
-        dissolve(a_usne2 - 0.1, aim((0.0, 9.0, -30.0), 46.0, yaw=-12, height=10.0, fov=46), tframes=7, light=L["gold"]),
+        dissolve(a_raj2 - 0.2, aim((DX + 1.0, 1.3, DZ + 2.6), 11.0, yaw=-12, height=0.5, fov=46), tframes=7, light=L_sea),
+        dissolve(a_usne2 - 0.1, aim((0.0, 9.0, -30.0), 46.0, yaw=-12, height=10.0, fov=46), tframes=7, light=L_sea),
         go(a_barah2, aim((0.0, 9.0, -30.0), 34.0, yaw=14, height=6.0, fov=46), 50),
-        dissolve(a_aaj - 0.1, aim((DX + 1.2, 1.3, DZ + 2.6), 11.0, yaw=-10, height=0.4, fov=46), tframes=7, light=L["gold"]),
+        dissolve(a_aaj - 0.1, aim((DX + 1.2, 1.3, DZ + 2.6), 11.0, yaw=-10, height=0.4, fov=46), tframes=7, light=L_dusk),
         go(a_beta - 0.2, aim((DX + 1.6, 1.4, DZ + 2.6), 5.6, yaw=8, fov=42), 40, lens={"focus": "prince", "px": 7}),
         go(a_raj3 + 0.5, aerial((DX + 1.6, 1.0, DZ + 2.0), 22.0), 80),
     ]
