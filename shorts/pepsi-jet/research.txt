@@ -1,0 +1,17 @@
+RESEARCH + COMPETITOR NOTES (web search se; YouTube ke view counts mujhe nahi dikhte)
+
+Search demand: "Pepsi, Where's My Jet?" naam ki Netflix docuseries (4 episodes, Nov 2022) is kahani ka sabse bada search phrase hai. Netflix India par uska Hindi audio bhi hai.
+
+Competitors (jo mila):
+- Hindi article: YourStory Hindi, title "जब Jet Harrier देने का मजाक Pepsi को पड़ा भारी, 20 साल का लड़का बोला- 'मेरा जेट कहां है?'" (angle: ladka vs company).
+- Hinglish newsletter: "PepsiCo vs John Leonard - Thanda Matlab Masti, Lekin Yeh Kya Fighter Jet?!" (angle: loophole + fun).
+- English: The Hustle ("$33m fighter jet" angle), Netflix Tudum ("Pepsi, Is That an Offer?" law angle), YourStory ("marketing blunder", brands ke liye lesson).
+- Video: CBS 1996 news clip aur original Pepsi ad YouTube par hain.
+
+Pattern: titles mein Pepsi + fighter jet, "Where's my jet", college student, aur marketing-lesson angle repeat hota hai. Umar 20 aur 21 dono likhi milti hai, isliye title mein umar nahi di.
+
+Hamara angle (gap): 60 second mein Hindi mein kanoon ka niyam (ad = bulava, catalog = offer) + "700,000,000 / Just Kidding" twist. Hindi mein is angle ke chhote videos search mein kam dikhe (sirf web search se check kiya, YouTube analytics se nahi).
+
+YouTube ke niyam (2026 guides): hashtags 15 se zyada hon to YouTube sab ignore karta hai; pehle 3 title ke upar dikhte hain. Tags field 500 characters tak, discovery mein bahut kam role. Title 100 tak, mobile par ~60-70 dikhte hain.
+
+Check zaroor karo: YouTube search mein "pepsi where's my jet" type karke autosuggest dekho; agar koi aur phrase upar aaye to title 1 mein wahi daalo.
