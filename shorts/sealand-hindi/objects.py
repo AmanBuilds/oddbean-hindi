@@ -1,5 +1,6 @@
 """Objects of 'The Prince of a Rusty Sea Fort' (Sealand, Roy Bates, 1967 to 1987). Fictional art, no real logos."""
 from rc.api import *
+import math
 from rc import scenery as sc
 
 CONC, CONC_D, RUST, STEEL = "#7f858e", "#646a73", "#a4553a", "#3f4650"
@@ -286,73 +287,86 @@ def held_charge_sheet():
     return paint
 
 
-# ------------------------------------------------------------------ ground-level sets so the cast can stand in them
-def fort_deck_set(W, x, z, flag_up=True):
-    """the fort's deck seen from close: planks at ground level, rails, cabin with SEALAND, radio mast, gun mount. 16 x 10 m, front +z."""
-    kit.path(W, (x, z - 9.0), (x, z + 9.0), width=17.0, kind="planks", color="#a87a4e")
-    def cabin_front(p, w, h):
-        p.rect(0, 0, w, h, "#d9d2bd", 1.0)
-        p.rect(0, 0, w, h * 0.14, "#8a3a2a", 1.0)
-        p.text(w / 2, h * 0.52, "SEALAND", 15, fill="#1f2a44", ink=0.0)
-        p.rect(w * 0.08, h * 0.66, w * 0.14, h * 0.26, "#2b3138", 0.7, r=2)
-        p.rect(w * 0.40, h * 0.60, w * 0.20, h * 0.40, "#4a3a2a", 1.0, r=3)
-        p.rect(w * 0.78, h * 0.66, w * 0.14, h * 0.26, "#2b3138", 0.7, r=2)
-    parts = [
-        dict(b=(-8.0, 0.0, 0.0, 0.08, 1.0, 10.0), color="#bfc4cc", kind="metal", collide=False),
-        dict(b=(8.0, 0.0, 0.0, 0.08, 1.0, 10.0), color="#bfc4cc", kind="metal", collide=False),
-        dict(b=(0, 0.0, -5.0, 16.0, 1.0, 0.08), color="#bfc4cc", kind="metal", collide=False),
-        dict(b=(-1.0, 0.0, -3.0, 6.4, 3.0, 3.0), color="#d9d2bd", kind="plaster", front=cabin_front),
-        dict(b=(-1.0, 3.0, -3.0, 6.8, 0.3, 3.4), color="#8a3a2a", kind="metal"),
-        dict(b=(5.6, 0.0, -3.4, 3.0, 2.3, 2.6), color="#c9b78a", kind="plaster"),
-        dict(b=(5.6, 2.3, -3.4, 3.3, 0.28, 2.9), color="#6a4a30", kind="metal"),
-        dict(b=(-7.0, 0.0, -3.8, 0.28, 8.0, 0.28), color="#8d939c", kind="metal"),
-        dict(b=(-7.0, 8.0, -3.8, 0.45, 0.45, 0.45), color="#ff4a3a", kind="flat", glow=0.9),
-        dict(b=(-7.0, 6.2, -3.8, 2.4, 0.08, 0.08), color="#8d939c", kind="metal", collide=False),
-        dict(b=(-6.6, 0.0, 3.6, 1.6, 0.8, 1.6), color="#5a6270", kind="metal"),
-        dict(b=(-5.9, 0.8, 3.6, 2.2, 0.2, 0.2), color="#2a2f38", kind="metal", ry=-18),
-    ]
-    sc.assemble(W, parts, x, z, 0.0, 1.0)
-    return (x, 0.0, z)
+
+# ================================================================== SEA: ocean texture, foam, wake
+import numpy as np
+import cv2
+from PIL import Image
+from rc.world import Quad, Tex
 
 
-def boat_deck_set(W, x, z):
-    """a low boat deck at ground level: planks, hull sides, cabin at the back, crane, red buoy on deck. 12 x 5 m, front +z."""
-    kit.path(W, (x, z - 7.0), (x, z + 7.0), width=13.0, kind="planks", color="#9a6e44")
-    parts = [
-        dict(b=(0, 0.0, 2.5, 12.0, 0.9, 0.3), color="#27384f", kind="metal"),
-        dict(b=(0, 0.0, -2.5, 12.0, 0.9, 0.3), color="#27384f", kind="metal"),
-        dict(b=(-6.0, 0.0, 0.0, 0.3, 0.9, 5.3), color="#27384f", kind="metal"),
-        dict(b=(2.5, 0.0, -1.2, 3.8, 2.4, 2.4), color="#f4f1ea", kind="plaster"),
-        dict(b=(2.5, 2.4, -1.2, 4.0, 0.25, 2.6), color="#c9362b", kind="metal"),
-        dict(b=(3.0, 2.65, -1.2, 0.8, 1.3, 0.8), color="#2a2f38", kind="metal"),
-        dict(b=(-4.6, 0.0, -1.2, 0.3, 3.8, 0.3), color="#e0a22b", kind="metal"),
-        dict(b=(-3.4, 3.6, -1.2, 2.8, 0.22, 0.22), color="#e0a22b", kind="metal"),
-    ]
-    sc.assemble(W, parts, x, z, 0.0, 1.0)
-    return (x, 0.0, z)
+def ocean_tex(seed=3, N=1024, deep="#031f38", mid="#0f5b8f", hi="#9fd4ec", swell=1.0):
+    """seamless tile: layered wave bands (mostly along x), bright crests, foam flecks and sun glints"""
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
+    u, v = xx / N * 2 * np.pi, yy / N * 2 * np.pi
+    h = np.zeros((N, N), np.float32)
+    for i in range(9):
+        kx = int(rng.integers(2, 12)); ky = int(rng.integers(-3, 4))
+        amp = 1.0 / (1.0 + 0.35 * np.hypot(kx, ky))
+        h += amp * np.sin(kx * u + ky * v + rng.uniform(0, 6.28) + 0.7 * np.sin(2 * v + i))
+    h = (h - h.min()) / (h.max() - h.min())
+    def c(hexs): return np.array([int(hexs[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
+    d, m, hl = c(deep), c(mid), c(hi)
+    t = np.clip(h * 1.05, 0, 1)[..., None] ** 1.25
+    col = d * (1 - t) + m * t
+    crest = np.clip((h - 0.7) / 0.3, 0, 1)[..., None] ** 1.3
+    col = col * (1 - 0.65 * crest) + hl * 0.65 * crest
+    blot = cv2.GaussianBlur(rng.random((N, N)).astype(np.float32), (0, 0), N / 14)
+    blot = (blot - blot.min()) / (blot.max() - blot.min())
+    col = col * (0.86 + 0.28 * blot[..., None])
+    fl = rng.random((N, N)) > 0.9992
+    fl = cv2.GaussianBlur(fl.astype(np.float32), (0, 0), 3.0) * 26.0
+    fl = np.clip(fl * (h > 0.55), 0, 1)[..., None]
+    col = col * (1 - 0.8 * fl) + 250 * 0.8 * fl
+    img = np.clip(col, 0, 255).astype(np.uint8)
+    for _ in range(int(380 * swell)):
+        x, y = int(rng.integers(0, N)), int(rng.integers(0, N))
+        if h[y, x] > 0.62:
+            cv2.circle(img, (x, y), int(rng.integers(1, 3)), (255, 255, 245), -1, cv2.LINE_AA)
+    return Image.fromarray(img)
 
 
-OBJECTS = {
-    "sea_fort": lambda W, x, z: sea_fort(W, x, z),
-    "patrol_boat": lambda W, x, z: patrol_boat(W, x, z),
-    "buoy": lambda W, x, z: buoy(W, x, z),
-    "limit_line": lambda W, x, z: limit_line(W, x, z),
-    "map_board": lambda W, x, z: map_board(W, x, z),
-    "courtroom": lambda W, x, z: courtroom(W, x, z),
-    "garden_wall_house": lambda W, x, z: garden_wall_house(W, x, z),
-    "radio_set": lambda W, x, z: radio_set(W, x, z),
-    "flag_pole": lambda W, x, z: sealand_flag_pole(W, x, z),
-}
+_OCEAN = {}
 
-# gallery framing per object: look point (relative), distance (m), yaw, camera height, fov
-CAM = {
-    "sea_fort": {"look": (0, 7.5, 0), "dist": 80, "yaw": -12, "height": 11.0},
-    "patrol_boat": {"look": (0, 2.0, 0), "dist": 30, "yaw": -20, "height": 3.5},
-    "buoy": {"look": (0, 1.8, 0), "dist": 7, "yaw": -20, "height": 1.8},
-    "limit_line": {"look": (0, 2.0, 0), "dist": 22, "yaw": -35, "height": 2.4},
-    "map_board": {"look": (0, 1.6, 0), "dist": 7, "yaw": -8, "height": 1.7},
-    "courtroom": {"look": (0, 1.6, -2), "dist": 27, "yaw": -12, "height": 2.6},
-    "garden_wall_house": {"look": (0, 1.4, 0), "dist": 17, "yaw": -28, "height": 3.0},
-    "radio_set": {"look": (0, 1.1, 0), "dist": 4.5, "yaw": -18, "height": 1.2},
-    "flag_pole": {"look": (1.5, 3.0, 0), "dist": 14, "yaw": -15, "height": 2.4},
-}
+
+def _ocean_quad(W, cx, cz, size, tile, y, opacity=1.0, seed=3, rot=0.0):
+    key = seed
+    if key not in _OCEAN:
+        _OCEAN[key] = Tex(ocean_tex(seed), repeat=True)
+    n = max(1, int(round(size / tile)))
+    q = Quad((cx - size / 2, y, cz - size / 2), (size, 0, 0), (0, 0, size), _OCEAN[key], layer=3, normal=(0, 1, 0),
+             repeat=(n, n), subdiv=(6, 6) if size > 200 else (3, 3), opacity=opacity)
+    q.glow = 0.0
+    W.floor_decals.append(q)
+    return q
+
+
+def ocean(W, x0=-30.0, x1=900.0, z0=-470.0, z1=460.0, y=0.002):
+    """big sea quad plus finer wave tiles near the places where the camera looks closely"""
+    sx, sz = x1 - x0, z1 - z0
+    size = max(sx, sz)
+    _ocean_quad(W, (x0 + x1) / 2, (z0 + z1) / 2, size, 26.0, y, 1.0, seed=3)
+    pass
+
+
+def foam_decal(W, x, z, w, d, y=0.016, seed=5, soft=0.9, ring=True):
+    """white foam fringe on the water around a hull or a pillar base (flat decal)"""
+    N = 512
+    rng = np.random.default_rng(seed)
+    im = np.zeros((N, N), np.float32)
+    mx, mz = N * 0.22, N * 0.22
+    cv2.rectangle(im, (int(mx), int(mz)), (int(N - mx), int(N - mz)), 1.0, int(N * 0.05))
+    pts = rng.random((260, 2)) * N
+    for px, pz in pts:
+        inside = mx - 20 < px < N - mx + 20 and mz - 20 < pz < N - mz + 20
+        if inside:
+            cv2.circle(im, (int(px), int(pz)), int(rng.integers(3, 9)), 0.9, -1)
+    im = cv2.GaussianBlur(im, (0, 0), 3.0 + 6 * (1 - soft))
+    inner = np.zeros_like(im)
+    cv2.rectangle(inner, (int(mx + N * 0.04), int(mz + N * 0.04)), (int(N - mx - N * 0.04), int(N - mz - N * 0.04)), 1.0, -1)
+    im = im * (1 - 0.0 * inner)
+    a = np.clip(im * 1.4, 0, 1)
+    rgba = np.dstack([np.full((N, N), 245), np.full((N, N), 250), np.full((N, N), 252), (a * 235)]).astype(np.uint8)
+    q = Quad((x - w / 2, y, z - d / 2), (w, 0, 0), (0, 0, d), Tex(Image.fromarray(rgba, "RGBA")), layer=3, normal=(0, 1, 0),
+      
