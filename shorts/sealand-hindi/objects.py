@@ -1,5 +1,6 @@
 """Objects of 'The Prince of a Rusty Sea Fort' (Sealand, Roy Bates, 1967 to 1987). Fictional art, no real logos."""
 from rc.api import *
+import math
 from rc import scenery as sc
 
 CONC, CONC_D, RUST, STEEL = "#7f858e", "#646a73", "#a4553a", "#3f4650"
@@ -286,32 +287,189 @@ def held_charge_sheet():
     return paint
 
 
+
+# ================================================================== SEA: ocean texture, foam, wake
+import numpy as np
+import cv2
+from PIL import Image
+from rc.world import Quad, Tex
+
+
+def ocean_tex(seed=3, N=1024, deep="#031f38", mid="#0f5b8f", hi="#9fd4ec", swell=1.0):
+    """seamless tile: layered wave bands (mostly along x), bright crests, foam flecks and sun glints"""
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
+    u, v = xx / N * 2 * np.pi, yy / N * 2 * np.pi
+    h = np.zeros((N, N), np.float32)
+    for i in range(9):
+        kx = int(rng.integers(2, 12)); ky = int(rng.integers(-3, 4))
+        amp = 1.0 / (1.0 + 0.35 * np.hypot(kx, ky))
+        h += amp * np.sin(kx * u + ky * v + rng.uniform(0, 6.28) + 0.7 * np.sin(2 * v + i))
+    h = (h - h.min()) / (h.max() - h.min())
+    def c(hexs): return np.array([int(hexs[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
+    d, m, hl = c(deep), c(mid), c(hi)
+    t = np.clip(h * 1.05, 0, 1)[..., None] ** 1.25
+    col = d * (1 - t) + m * t
+    crest = np.clip((h - 0.7) / 0.3, 0, 1)[..., None] ** 1.3
+    col = col * (1 - 0.65 * crest) + hl * 0.65 * crest
+    blot = cv2.GaussianBlur(rng.random((N, N)).astype(np.float32), (0, 0), N / 14)
+    blot = (blot - blot.min()) / (blot.max() - blot.min())
+    col = col * (0.86 + 0.28 * blot[..., None])
+    fl = rng.random((N, N)) > 0.9992
+    fl = cv2.GaussianBlur(fl.astype(np.float32), (0, 0), 3.0) * 26.0
+    fl = np.clip(fl * (h > 0.55), 0, 1)[..., None]
+    col = col * (1 - 0.8 * fl) + 250 * 0.8 * fl
+    img = np.clip(col, 0, 255).astype(np.uint8)
+    for _ in range(int(380 * swell)):
+        x, y = int(rng.integers(0, N)), int(rng.integers(0, N))
+        if h[y, x] > 0.62:
+            cv2.circle(img, (x, y), int(rng.integers(1, 3)), (255, 255, 245), -1, cv2.LINE_AA)
+    return Image.fromarray(img)
+
+
+_OCEAN = {}
+
+
+def _ocean_quad(W, cx, cz, size, tile, y, opacity=1.0, seed=3, rot=0.0):
+    key = seed
+    if key not in _OCEAN:
+        _OCEAN[key] = Tex(ocean_tex(seed), repeat=True)
+    n = max(1, int(round(size / tile)))
+    q = Quad((cx - size / 2, y, cz - size / 2), (size, 0, 0), (0, 0, size), _OCEAN[key], layer=3, normal=(0, 1, 0),
+             repeat=(n, n), subdiv=(6, 6) if size > 200 else (3, 3), opacity=opacity)
+    q.glow = 0.0
+    W.floor_decals.append(q)
+    return q
+
+
+def ocean(W, x0=-30.0, x1=900.0, z0=-470.0, z1=460.0, y=0.002):
+    """big sea quad plus finer wave tiles near the places where the camera looks closely"""
+    sx, sz = x1 - x0, z1 - z0
+    size = max(sx, sz)
+    _ocean_quad(W, (x0 + x1) / 2, (z0 + z1) / 2, size, 26.0, y, 1.0, seed=3)
+    pass
+
+
+def foam_decal(W, x, z, w, d, y=0.016, seed=5, soft=0.9, ring=True):
+    """white foam fringe on the water around a hull or a pillar base (flat decal)"""
+    N = 512
+    rng = np.random.default_rng(seed)
+    im = np.zeros((N, N), np.float32)
+    mx, mz = N * 0.22, N * 0.22
+    cv2.rectangle(im, (int(mx), int(mz)), (int(N - mx), int(N - mz)), 1.0, int(N * 0.05))
+    pts = rng.random((260, 2)) * N
+    for px, pz in pts:
+        inside = mx - 20 < px < N - mx + 20 and mz - 20 < pz < N - mz + 20
+        if inside:
+            cv2.circle(im, (int(px), int(pz)), int(rng.integers(3, 9)), 0.9, -1)
+    im = cv2.GaussianBlur(im, (0, 0), 3.0 + 6 * (1 - soft))
+    inner = np.zeros_like(im)
+    cv2.rectangle(inner, (int(mx + N * 0.04), int(mz + N * 0.04)), (int(N - mx - N * 0.04), int(N - mz - N * 0.04)), 1.0, -1)
+    im = im * (1 - 0.0 * inner)
+    a = np.clip(im * 1.4, 0, 1)
+    rgba = np.dstack([np.full((N, N), 245), np.full((N, N), 250), np.full((N, N), 252), (a * 235)]).astype(np.uint8)
+    q = Quad((x - w / 2, y, z - d / 2), (w, 0, 0), (0, 0, d), Tex(Image.fromarray(rgba, "RGBA")), layer=3, normal=(0, 1, 0),
+             subdiv=(6, 6), haze=True)
+    q.glow = 0.0
+    W.floor_decals.append(q)
+    return q
+
+
+def wake_decal(W, x, z, length=26.0, width=7.0, y=0.016, seed=6):
+    """V-shaped boat wake behind a hull (hull at the +x end, wake trails toward -x)"""
+    N = 512
+    rng = np.random.default_rng(seed)
+    im = np.zeros((N, N), np.float32)
+    cz = N // 2
+    for sgn in (-1, 1):
+        cv2.line(im, (N - 20, cz), (30, cz + sgn * int(N * 0.38)), 1.0, 10)
+    cv2.line(im, (N - 20, cz), (40, cz), 0.8, 18)
+    for _ in range(220):
+        px = rng.random() * N
+        spread = (N - px) / N * N * 0.38
+        pz = cz + rng.uniform(-spread, spread)
+        cv2.circle(im, (int(px), int(pz)), int(rng.integers(2, 7)), 0.8, -1)
+    im = cv2.GaussianBlur(im, (0, 0), 4.0)
+    a = np.clip(im * 1.3, 0, 1)
+    rgba = np.dstack([np.full((N, N), 245), np.full((N, N), 250), np.full((N, N), 252), (a * 220)]).astype(np.uint8)
+    q = Quad((x - length, y, z - width / 2), (length, 0, 0), (0, 0, width), Tex(Image.fromarray(rgba, "RGBA")), layer=3,
+             normal=(0, 1, 0), subdiv=(8, 4))
+    q.glow = 0.0
+    W.floor_decals.append(q)
+    return q
+
+
 # ------------------------------------------------------------------ ground-level sets so the cast can stand in them
 def fort_deck_set(W, x, z, flag_up=True):
-    """the fort's deck seen from close: planks at ground level, rails, cabin with SEALAND, radio mast, gun mount. 16 x 10 m, front +z."""
-    kit.path(W, (x, z - 9.0), (x, z + 9.0), width=17.0, kind="planks", color="#a87a4e")
+    """the fort's deck at ground level: steel plates, railings with posts, cabin and mast at the left end, clutter. Open sea behind. 20 x 10 m, front +z."""
+    def plates(p, w, h):
+        p.rect(0, 0, w, h, "#6e7782", 1.0)
+        for i in range(1, 6):
+            p.line([(w * i / 6, 0), (w * i / 6, h)], 2, "#4d5560")
+        for j in range(1, 6):
+            p.line([(0, h * j / 6), (w, h * j / 6)], 2, "#4d5560")
+        for i in range(6):
+            for j in range(6):
+                for dx_, dy_ in ((0.06, 0.06), (0.94, 0.06), (0.06, 0.94), (0.94, 0.94)):
+                    p.circle(w * (i + dx_) / 6, h * (j + dy_) / 6, 3, "#8a929c", 0.0)
+        for k in range(5):
+            p.rect(w * (0.1 + k * 0.2), h * 0.5, w * 0.06, h * 0.012, "#8a4a30", 0.0)
+    kit.path(W, (x, z - 9.0), (x, z + 9.0), width=20.0, kind="slabs", color="#68717c")
+    kit.path(W, (x, z - 8.0), (x, z + 8.0), width=19.0, kind="slabs", color="#707a86", seed=9)
     def cabin_front(p, w, h):
-        p.rect(0, 0, w, h, "#d9d2bd", 1.0)
+        p.rect(0, 0, w, h, "#cfc8b4", 1.0)
         p.rect(0, 0, w, h * 0.14, "#8a3a2a", 1.0)
-        p.text(w / 2, h * 0.52, "SEALAND", 15, fill="#1f2a44", ink=0.0)
-        p.rect(w * 0.08, h * 0.66, w * 0.14, h * 0.26, "#2b3138", 0.7, r=2)
-        p.rect(w * 0.40, h * 0.60, w * 0.20, h * 0.40, "#4a3a2a", 1.0, r=3)
-        p.rect(w * 0.78, h * 0.66, w * 0.14, h * 0.26, "#2b3138", 0.7, r=2)
+        p.text(w / 2, h * 0.50, "SEALAND", 15, fill="#1f2a44", ink=0.0)
+        p.rect(w * 0.08, h * 0.64, w * 0.16, h * 0.26, "#2b3138", 0.7, r=2)
+        p.rect(w * 0.42, h * 0.58, w * 0.18, h * 0.42, "#4a3a2a", 1.0, r=3)
+        p.rect(w * 0.76, h * 0.64, w * 0.16, h * 0.26, "#2b3138", 0.7, r=2)
+        p.rect(0, h * 0.9, w, h * 0.1, "#8a4a30", 0.3)
+    CX = -6.8
     parts = [
-        dict(b=(-8.0, 0.0, 0.0, 0.08, 1.0, 10.0), color="#bfc4cc", kind="metal", collide=False),
-        dict(b=(8.0, 0.0, 0.0, 0.08, 1.0, 10.0), color="#bfc4cc", kind="metal", collide=False),
-        dict(b=(0, 0.0, -5.0, 16.0, 1.0, 0.08), color="#bfc4cc", kind="metal", collide=False),
-        dict(b=(-1.0, 0.0, -3.0, 6.4, 3.0, 3.0), color="#d9d2bd", kind="plaster", front=cabin_front),
-        dict(b=(-1.0, 3.0, -3.0, 6.8, 0.3, 3.4), color="#8a3a2a", kind="metal"),
-        dict(b=(5.6, 0.0, -3.4, 3.0, 2.3, 2.6), color="#c9b78a", kind="plaster"),
-        dict(b=(5.6, 2.3, -3.4, 3.3, 0.28, 2.9), color="#6a4a30", kind="metal"),
-        dict(b=(-7.0, 0.0, -3.8, 0.28, 8.0, 0.28), color="#8d939c", kind="metal"),
-        dict(b=(-7.0, 8.0, -3.8, 0.45, 0.45, 0.45), color="#ff4a3a", kind="flat", glow=0.9),
-        dict(b=(-7.0, 6.2, -3.8, 2.4, 0.08, 0.08), color="#8d939c", kind="metal", collide=False),
-        dict(b=(-6.6, 0.0, 3.6, 1.6, 0.8, 1.6), color="#5a6270", kind="metal"),
-        dict(b=(-5.9, 0.8, 3.6, 2.2, 0.2, 0.2), color="#2a2f38", kind="metal", ry=-18),
+        # perimeter railing: posts + two bars, open at the front so the camera can see the cast
+        dict(b=(0, 0.0, -5.0, 20.0, 0.06, 0.06), color="#c9ced6", kind="metal", collide=False),
+        dict(b=(0, 0.55, -5.0, 20.0, 0.06, 0.06), color="#c9ced6", kind="metal", collide=False),
+        dict(b=(0, 1.05, -5.0, 20.0, 0.06, 0.06), color="#c9ced6", kind="metal", collide=False),
+        dict(b=(-10.0, 0.55, 0.0, 0.06, 0.06, 10.0), color="#c9ced6", kind="metal", collide=False),
+        dict(b=(10.0, 0.55, 0.0, 0.06, 0.06, 10.0), color="#c9ced6", kind="metal", collide=False),
+        dict(b=(-10.0, 1.05, 0.0, 0.06, 0.06, 10.0), color="#c9ced6", kind="metal", collide=False),
+        dict(b=(10.0, 1.05, 0.0, 0.06, 0.06, 10.0), color="#c9ced6", kind="metal", collide=False),
+        # cabin at the left end
+        dict(b=(CX, 0.0, -3.0, 5.4, 3.0, 3.0), color="#cfc8b4", kind="plaster", front=cabin_front),
+        dict(b=(CX, 3.0, -3.0, 5.8, 0.3, 3.4), color="#8a3a2a", kind="metal"),
+        dict(b=(CX + 4.2, 0.0, -3.6, 2.4, 2.2, 2.4), color="#b8a574", kind="plaster"),
+        dict(b=(CX + 4.2, 2.2, -3.6, 2.7, 0.28, 2.7), color="#5a4a38", kind="metal"),
+        # radio mast with a red light, on the cabin roof
+        dict(b=(CX - 1.8, 3.3, -3.0, 0.24, 7.0, 0.24), color="#8d939c", kind="metal"),
+        dict(b=(CX - 1.8, 10.3, -3.0, 0.4, 0.4, 0.4), color="#ff4a3a", kind="flat", glow=0.9),
+        dict(b=(CX - 1.8, 8.4, -3.0, 2.2, 0.07, 0.07), color="#8d939c", kind="metal", collide=False),
+        dict(b=(CX - 1.8, 6.6, -3.0, 1.5, 0.07, 0.07), color="#8d939c", kind="metal", collide=False),
+        # old gun mount, front-left, and clutter: crates, barrels, bollards, rope coil
+        dict(b=(-8.6, 0.0, 3.6, 1.6, 0.8, 1.6), color="#5a6270", kind="metal"),
+        dict(b=(-7.9, 0.8, 3.6, 2.2, 0.2, 0.2), color="#2a2f38", kind="metal", ry=-18),
+        dict(b=(5.8, 0.0, -3.4, 1.2, 0.9, 1.2), color="#8a6a42", kind="wood"),
+        dict(b=(6.6, 0.0, -2.6, 0.9, 0.7, 0.9), color="#9a7a4a", kind="wood", ry=20),
+        dict(b=(6.2, 0.9, -3.4, 0.8, 0.6, 0.8), color="#7a5a34", kind="wood", ry=-12),
+        dict(b=(8.2, 0.0, -3.8, 0.7, 1.0, 0.7), color="#3a5a8a", kind="metal"),
+        dict(b=(8.9, 0.0, -3.2, 0.7, 1.0, 0.7), color="#8a3a2a", kind="metal"),
+        dict(b=(9.2, 0.0, 3.8, 0.4, 0.5, 0.4), color="#3a3f48", kind="metal"),
+        dict(b=(-3.6, 0.0, 4.2, 0.4, 0.5, 0.4), color="#3a3f48", kind="metal"),
+        dict(b=(4.2, 0.0, 4.4, 1.0, 0.25, 1.0), color="#a78c5a", kind="wood", ry=15),
     ]
     sc.assemble(W, parts, x, z, 0.0, 1.0)
+    for px in range(-10, 11, 2):
+        kit.box(W, x + px, 0.0, z - 5.0, 0.07, 1.05, 0.07, color="#c9ced6", kind="metal", collide=False)
+    for pz in range(-4, 5, 2):
+        kit.box(W, x - 10.0, 0.0, z + pz, 0.07, 1.05, 0.07, color="#c9ced6", kind="metal", collide=False)
+        kit.box(W, x + 10.0, 0.0, z + pz, 0.07, 1.05, 0.07, color="#c9ced6", kind="metal", collide=False)
+    # a life ring on the cabin wall
+    def ring(p, w, h):
+        p.circle(w / 2, h / 2, w * 0.46, "#f4f1ea", 1.0)
+        for k in range(4):
+            a_ = k * 1.5708
+            p.circle(w / 2 + math.cos(a_) * w * 0.3, h / 2 + math.sin(a_) * h * 0.3, w * 0.13, "#d8262c", 0.0)
+        p.circle(w / 2, h / 2, w * 0.2, "#6e7782", 1.0)
+    kit.card(W, (x + CX + 2.0, 1.2, z - 1.4), (0.8, 0.8), ring, name="life_ring", shadow=False)
     return (x, 0.0, z)
 
 
