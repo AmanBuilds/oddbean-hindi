@@ -1,0 +1,317 @@
+{
+ "seed": 58,
+ "music": {
+  "mood": "curious",
+  "under_voice_db": 7,
+  "sections": [
+   {
+    "at": "$start",
+    "mood": "curious",
+    "energy": 0.5
+   },
+   {
+    "at": "इसकी",
+    "nth": 1,
+    "mood": "wonder",
+    "energy": 0.55
+   },
+   {
+    "at": "सन",
+    "nth": 1,
+    "mood": "playful",
+    "energy": 0.55
+   },
+   {
+    "at": "निज़ाम",
+    "nth": 4,
+    "mood": "tense",
+    "energy": 0.5
+   },
+   {
+    "at": "सौदा",
+    "nth": 2,
+    "mood": "tense",
+    "energy": 0.6
+   },
+   {
+    "at": "सन",
+    "nth": 2,
+    "mood": "calm",
+    "energy": 0.3
+   },
+   {
+    "at": "सबने",
+    "nth": 1,
+    "mood": "curious",
+    "energy": 0.45
+   },
+   {
+    "at": "रुको",
+    "nth": 1,
+    "mood": "playful",
+    "energy": 0.7
+   },
+   {
+    "at": "सन",
+    "nth": 3,
+    "mood": "wonder",
+    "energy": 0.55
+   },
+   {
+    "at": "जूते",
+    "nth": 4,
+    "mood": "calm",
+    "energy": 0.35
+   }
+  ]
+ },
+ "sfx": [
+  {
+   "at": "कहा",
+   "nth": 1,
+   "off": 0.0,
+   "kind": "riser",
+   "dur": 2.0
+  },
+  {
+   "at": "दुनिया",
+   "nth": 1,
+   "off": 0.0,
+   "kind": "sparkle"
+  },
+  {
+   "at": "क्यों",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "सन",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "जौहरी",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "click"
+  },
+  {
+   "at": "छठे",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "हीरों",
+   "nth": 2,
+   "off": -0.05,
+   "kind": "chime",
+   "note": 76
+  },
+  {
+   "at": "जैकब",
+   "nth": 2,
+   "off": -0.05,
+   "kind": "click"
+  },
+  {
+   "at": "हीरा",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "sparkle"
+  },
+  {
+   "at": "हीरा",
+   "nth": 1,
+   "off": 0.0,
+   "kind": "ding",
+   "note": 84
+  },
+  {
+   "at": "निज़ाम",
+   "nth": 4,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "ना",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "drum",
+   "drum": "kick"
+  },
+  {
+   "at": "अंग्रेज़",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "सौदा",
+   "nth": 2,
+   "off": -0.05,
+   "kind": "thud"
+  },
+  {
+   "at": "मामला",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "अदालत",
+   "nth": 1,
+   "off": 0.1,
+   "kind": "thud"
+  },
+  {
+   "at": "निज़ाम",
+   "nth": 6,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "मनहूस",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "drum",
+   "drum": "kick"
+  },
+  {
+   "at": "जूते",
+   "nth": 2,
+   "off": -0.05,
+   "kind": "pop",
+   "pitch": 1.1
+  },
+  {
+   "at": "सन",
+   "nth": 2,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "चल",
+   "nth": 1,
+   "off": -0.1,
+   "kind": "wind",
+   "dur": 1.6
+  },
+  {
+   "at": "माना",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "मिला",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "ding",
+   "note": 79
+  },
+  {
+   "at": "तिजोरी",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "click"
+  },
+  {
+   "at": "रुको",
+   "nth": 1,
+   "off": -0.15,
+   "kind": "swish"
+  },
+  {
+   "at": "क्या",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "ding",
+   "note": 88
+  },
+  {
+   "at": "मेज़",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "click"
+  },
+  {
+   "at": "मेज़",
+   "nth": 1,
+   "off": 0.0,
+   "kind": "sparkle"
+  },
+  {
+   "at": "जैसे",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "पल्ला",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "click"
+  },
+  {
+   "at": "जिस",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "सन",
+   "nth": 3,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "भारत",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "chime",
+   "note": 79
+  },
+  {
+   "at": "आया",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "ding",
+   "note": 88
+  },
+  {
+   "at": "जूते",
+   "nth": 4,
+   "off": -0.15,
+   "kind": "swish"
+  },
+  {
+   "at": "मेज़",
+   "nth": 2,
+   "off": -0.1,
+   "kind": "swish"
+  },
+  {
+   "at": "मेज़",
+   "nth": 3,
+   "off": -0.1,
+   "kind": "swish"
+  },
+  {
+   "at": "तक",
+   "nth": 3,
+   "off": -0.05,
+   "kind": "chime",
+   "note": 84
+  },
+  {
+   "at": "$end",
+   "off": -0.9,
+   "kind": "wind",
+   "dur": 1.8
+  }
+ ],
+ "tail": 0.4
+}
