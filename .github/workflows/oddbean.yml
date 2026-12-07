@@ -69,16 +69,19 @@ jobs:
             ffmpeg -y -v error -i $SHORT/final.mp4 -c:v libx264 -preset medium -b:v ${BR}k -maxrate ${BR}k -bufsize $((BR*2))k -pix_fmt yuv420p -c:a copy -movflags +faststart $SHORT/tg.mp4
             echo "tg.mp4 size: $(stat -c%s $SHORT/tg.mp4) bytes"
           fi
-          RESP=$(curl -s --retry 3 --max-time 600 -F chat_id="$TG_CHAT" -F video=@$SHORT/tg.mp4 -F supports_streaming=true -F caption="$CAP" "https://api.telegram.org/bot$TG_TOKEN/sendVideo")
+          RESP=$(curl -s --retry 5 --retry-all-errors --retry-delay 3 --max-time 600 -F chat_id="$TG_CHAT" -F video=@$SHORT/tg.mp4 -F supports_streaming=true -F caption="$CAP" "https://api.telegram.org/bot$TG_TOKEN/sendVideo") || true
           echo "$RESP" | cut -c1-300
           if ! echo "$RESP" | grep -q '"ok":true'; then
-            curl -s -d chat_id="$TG_CHAT" --data-urlencode "text=Video Telegram par nahi gaya. Actions run ke Summary > Artifacts se video download karo. Error: $(echo "$RESP" | cut -c1-200)" "https://api.telegram.org/bot$TG_TOKEN/sendMessage"
+            curl -s --retry 5 --retry-all-errors --retry-delay 3 -d chat_id="$TG_CHAT" --data-urlencode "text=Video Telegram par nahi gaya. Actions run ke Summary > Artifacts se video download karo. Error: $(echo "$RESP" | cut -c1-200)" "https://api.telegram.org/bot$TG_TOKEN/sendMessage" || true
           fi
           for f in seo.txt research.txt; do
-            test -f $SHORT/$f && curl -s -d chat_id="$TG_CHAT" --data-urlencode "text@$SHORT/$f" "https://api.telegram.org/bot$TG_TOKEN/sendMessage"
+            if [ -f $SHORT/$f ]; then
+              sleep 2
+              curl -s --retry 5 --retry-all-errors --retry-delay 3 -d chat_id="$TG_CHAT" --data-urlencode "text@$SHORT/$f" "https://api.telegram.org/bot$TG_TOKEN/sendMessage" | cut -c1-120 || true
+            fi
           done
           GATES=$(grep -c "gate:" check.txt || true)
-          curl -s -d chat_id="$TG_CHAT" --data-urlencode "text=gate warnings: $GATES" "https://api.telegram.org/bot$TG_TOKEN/sendMessage"
+          curl -s --retry 5 --retry-all-errors --retry-delay 3 -d chat_id="$TG_CHAT" --data-urlencode "text=gate warnings: $GATES" "https://api.telegram.org/bot$TG_TOKEN/sendMessage" | cut -c1-120 || true
       - name: Telegram on failure
         if: failure()
         run: |
