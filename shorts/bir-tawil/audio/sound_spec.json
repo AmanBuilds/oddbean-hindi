@@ -1,0 +1,298 @@
+{
+ "seed": 71,
+ "music": {
+  "mood": "curious",
+  "under_voice_db": 7,
+  "sections": [
+   {
+    "at": "$start",
+    "mood": "curious",
+    "energy": 0.5
+   },
+   {
+    "at": "क्यों",
+    "nth": 1,
+    "mood": "wonder",
+    "energy": 0.5
+   },
+   {
+    "at": "सन",
+    "nth": 1,
+    "mood": "calm",
+    "energy": 0.4
+   },
+   {
+    "at": "ज़मीनें",
+    "nth": 1,
+    "mood": "playful",
+    "energy": 0.55
+   },
+   {
+    "at": "दोनों",
+    "nth": 1,
+    "mood": "tense",
+    "energy": 0.55
+   },
+   {
+    "at": "रुको",
+    "nth": 1,
+    "mood": "curious",
+    "energy": 0.5
+   },
+   {
+    "at": "जैसे",
+    "nth": 1,
+    "mood": "playful",
+    "energy": 0.6
+   },
+   {
+    "at": "सन",
+    "nth": 3,
+    "mood": "wonder",
+    "energy": 0.55
+   },
+   {
+    "at": "सन",
+    "nth": 4,
+    "mood": "playful",
+    "energy": 0.6
+   },
+   {
+    "at": "जिस",
+    "nth": 1,
+    "mood": "calm",
+    "energy": 0.4
+   }
+  ]
+ },
+ "sfx": [
+  {
+   "at": "एक",
+   "nth": 1,
+   "off": 0.0,
+   "kind": "riser",
+   "dur": 2.0
+  },
+  {
+   "at": "गाड़ा",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "thud"
+  },
+  {
+   "at": "राजकुमारी",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "sparkle"
+  },
+  {
+   "at": "राजकुमारी",
+   "nth": 1,
+   "off": 0.0,
+   "kind": "ding",
+   "note": 84
+  },
+  {
+   "at": "क्यों",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "सन",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "और",
+   "nth": 2,
+   "off": -0.05,
+   "kind": "click"
+  },
+  {
+   "at": "सीधी",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "click"
+  },
+  {
+   "at": "सन",
+   "nth": 2,
+   "off": -0.2,
+   "kind": "swish"
+  },
+  {
+   "at": "बदल",
+   "nth": 1,
+   "off": -0.1,
+   "kind": "swish"
+  },
+  {
+   "at": "ज़मीनें",
+   "nth": 1,
+   "off": -0.15,
+   "kind": "swish"
+  },
+  {
+   "at": "बदल",
+   "nth": 2,
+   "off": -0.05,
+   "kind": "click"
+  },
+  {
+   "at": "हरी",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "chime",
+   "note": 76
+  },
+  {
+   "at": "सूखी",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "chime",
+   "note": 72
+  },
+  {
+   "at": "आज़ादी",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "दोनों",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "drum",
+   "drum": "kick"
+  },
+  {
+   "at": "सबने",
+   "nth": 1,
+   "off": -0.1,
+   "kind": "swish"
+  },
+  {
+   "at": "रुको",
+   "nth": 1,
+   "off": -0.15,
+   "kind": "swish"
+  },
+  {
+   "at": "क्या",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "ding",
+   "note": 88
+  },
+  {
+   "at": "बीर",
+   "nth": 3,
+   "off": -0.05,
+   "kind": "thud"
+  },
+  {
+   "at": "कमज़ोर",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "drum",
+   "drum": "kick"
+  },
+  {
+   "at": "जैसे",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "मना",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "pop",
+   "pitch": 1.1
+  },
+  {
+   "at": "सन",
+   "nth": 3,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "जेरेमिया",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "click"
+  },
+  {
+   "at": "उनकी",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "पूछा",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "ding",
+   "note": 79
+  },
+  {
+   "at": "राजकुमारी",
+   "nth": 2,
+   "off": -0.05,
+   "kind": "sparkle"
+  },
+  {
+   "at": "सन",
+   "nth": 4,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "राज्य",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "pop",
+   "pitch": 1.2
+  },
+  {
+   "at": "हीटन",
+   "nth": 2,
+   "off": -0.2,
+   "kind": "swish"
+  },
+  {
+   "at": "कहा",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "thud"
+  },
+  {
+   "at": "जिस",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "दो",
+   "nth": 7,
+   "off": -0.05,
+   "kind": "chime",
+   "note": 79
+  },
+  {
+   "at": "दो",
+   "nth": 7,
+   "off": 0.05,
+   "kind": "sparkle"
+  },
+  {
+   "at": "$end",
+   "off": -0.9,
+   "kind": "wind",
+   "dur": 1.8
+  }
+ ],
+ "tail": 0.4
+}
