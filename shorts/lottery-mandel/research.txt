@@ -1,0 +1,9 @@
+RESEARCH (Stefan Mandel lottery)
+Search demand: English mein sabse common phrase "won the lottery 14 times" hai (NPR Planet Money, The Hustle, LADbible, Bored Panda, NZ Herald, Wikipedia-style articles, "How'd They Do That?" TV clip, The Overnight Millionaire ka YouTube video). Aur phrases: "combinatorial condensation", "International Lotto Fund", "Virginia lottery 1992".
+Hindi: Hindi mein seedha video ya article mujhe nahi mila; ek Malayalam article (Asianet) mila. Yani Hindi mein jagah khali dikhti hai.
+Common angles: "14 baar lottery jeeti", "ek formula/hack", "sab legal tha". Kam dikhta angle: "tum ek ticket nahi, poori lottery khareed lo" ki ek simple exam-wali misaal aur 3 din ki deadline.
+Hamara angle: ek aadmi, ek warehouse, 3 din, ek rule (inaam kharch se bahut bada ho to har ticket lena), aur MCQ ke chaaron gole bharne ki misaal, 82 second mein.
+Facts jo sources mein alag hain aur script mein nahi daale: jeet ki exact tareekh (15/16 Feb), kitne tickets sach mein jama hue, kul jeet 13 ya 14, exact jackpot ($27m ya ~$28m), FBI/IRS/CIA jaanch ki baat, ball par paint wali kahani. Jackpot ka baatna ek asli risk tha, isliye script mein "लगभग पक्का" likha hai.
+Baad ki kahani: Mandel par baad mein bankruptcy aur fraud ke aarop/saza ki reports hain; script ka ant sirf 1992 ki jeet aur niyam badalne par hai, usse aage ke daave nahi karta.
+Limit: web search se YouTube views, Shorts analytics ya live trend numbers nahi dikhte, koi number nahi gadha.
+Khud check karo: YouTube search box mein "Stefan Mandel" type karke autosuggest dekho.

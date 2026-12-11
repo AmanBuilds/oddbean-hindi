@@ -1,0 +1,180 @@
+{
+ "seed": 71,
+ "music": {
+  "mood": "curious",
+  "under_voice_db": 7,
+  "sections": [
+   {
+    "at": "$start",
+    "mood": "curious",
+    "energy": 0.5
+   },
+   {
+    "at": "क्यों",
+    "nth": 1,
+    "mood": "wonder",
+    "energy": 0.5
+   },
+   {
+    "at": "अमेरिका",
+    "nth": 2,
+    "mood": "calm",
+    "energy": 0.45
+   },
+   {
+    "at": "जैकपॉट",
+    "nth": 1,
+    "mood": "tense",
+    "energy": 0.55
+   },
+   {
+    "at": "लोग",
+    "nth": 1,
+    "mood": "playful",
+    "energy": 0.5
+   },
+   {
+    "at": "रुको",
+    "nth": 1,
+    "mood": "curious",
+    "energy": 0.5
+   },
+   {
+    "at": "जैसे",
+    "nth": 1,
+    "mood": "playful",
+    "energy": 0.6
+   },
+   {
+    "at": "फ़रवरी",
+    "nth": 1,
+    "mood": "wonder",
+    "energy": 0.6
+   },
+   {
+    "at": "लोग",
+    "nth": 2,
+    "mood": "calm",
+    "energy": 0.4
+   }
+  ]
+ },
+ "sfx": [
+  {
+   "at": "एक",
+   "nth": 1,
+   "off": 0.0,
+   "kind": "riser",
+   "dur": 2.0
+  },
+  {
+   "at": "छाप",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "click"
+  },
+  {
+   "at": "क्यों",
+   "nth": 1,
+   "off": -0.3,
+   "kind": "swish"
+  },
+  {
+   "at": "स्टीफ़न",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "chime"
+  },
+  {
+   "at": "दो",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "ding",
+   "note": 84
+  },
+  {
+   "at": "लोग",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "pop"
+  },
+  {
+   "at": "तीन",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "tick"
+  },
+  {
+   "at": "कंप्यूटर",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "click"
+  },
+  {
+   "at": "बारह",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "click"
+  },
+  {
+   "at": "रुको",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "drum",
+   "drum": "kick"
+  },
+  {
+   "at": "जैकपॉट",
+   "nth": 2,
+   "off": -0.05,
+   "kind": "ding",
+   "note": 88
+  },
+  {
+   "at": "चारों",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "pop"
+  },
+  {
+   "at": "नंबर",
+   "nth": 3,
+   "off": -0.05,
+   "kind": "drum",
+   "drum": "kick"
+  },
+  {
+   "at": "जीतने",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "sparkle"
+  },
+  {
+   "at": "टिकट",
+   "nth": 6,
+   "off": 0.0,
+   "kind": "ding",
+   "note": 91
+  },
+  {
+   "at": "नियम",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "thud"
+  },
+  {
+   "at": "खरीद",
+   "nth": 1,
+   "off": -0.05,
+   "kind": "sparkle"
+  },
+  {
+   "at": "खरीद",
+   "nth": 1,
+   "off": 0.0,
+   "kind": "ding",
+   "note": 96
+  }
+ ],
+ "tail": 0.4
+}
