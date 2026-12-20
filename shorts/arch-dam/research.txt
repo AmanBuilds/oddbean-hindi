@@ -1,0 +1,6 @@
+SEARCH DEMAND: "arch dam", "why are dams curved", "arch dam how it works" English mein bahut common phrases hain (Wikipedia, Wartsila encyclopedia, engineerfix, PBS Building Big, Practical Engineering blog). Hindi mein "बाँध की दीवार मुड़ी हुई क्यों होती है" ke liye koi seedha Hindi explainer ya Short nahi mila; Hindi results sirf drishtiias jaise exam notes aur gravity dam ke PDF the.
+COMPETITORS: English text explainers (engineerfix, Wikipedia) aur Practical Engineering (video, lambi). Koi Hindi Short mujhe is angle par nahi mila.
+HAMARA GAP: Hindi mein "pahad uthate hain" wala hook, upar se dikhne wala force board, aur kamzor chattan ka comparison.
+FACTS: Wikipedia, Wartsila aur engineerfix mein baat milti hai ki pani ka zor arch ko seedha karne ki koshish karta hai aur isse structure kasta hai; arch dam narrow canyon aur steep stable rock mein best hai aur kam material lagta hai. Hoover Dam arch-gravity type hai; isliye video mein sirf general arch dam bola gaya hai, Hoover ka koi dawa nahi.
+LIMIT: web search se YouTube views, Shorts analytics ya live trend numbers nahi dikhte; maine koi number nahi banaya.
+KHUD CHECK KARO: YouTube search bar mein "arch dam" aur "बाँध की दीवार मुड़ी हुई क्यों" type karke autosuggest dekho, aur top Shorts ke titles se apna title compare karo.
